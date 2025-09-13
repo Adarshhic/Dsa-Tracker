@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ username }}'s DSA Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #eef3f7; margin: 0; padding: 0; }
+        h1 { text-align: center; color: #333; margin: 20px 0; }
+        .container { width: 90%; max-width: 900px; margin: 20px auto; background: #fff; padding: 25px; border-radius: 14px; box-shadow: 0 3px 12px rgba(0,0,0,0.1); }
+        form { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; justify-content: center; }
+        form input, form select { padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-size: 14px; }
+        form button { background: #007bff; color: white; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer; transition: 0.3s; }
+        form button:hover { background: #0056b3; transform: scale(1.05); }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 10px; text-align: center; border-bottom: 1px solid #eee; }
+        tr:hover { background: #f8f9fa; }
+        .status-badge { padding: 5px 8px; border-radius: 6px; font-weight: bold; color: white; }
+        .status-notstarted { background: #6c757d; }
+        .status-inprogress { background: #ffc107; color: black; }
+        .status-done { background: #28a745; }
+        .note-btn { background: #28a745; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; transition: 0.3s; text-decoration: none; }
+        .note-btn:hover { background: #218838; }
+        a { color: #007bff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>{{ username }}'s DSA Tracker</h1>
+    <div style="text-align:center; margin-bottom:20px;">
+        <a href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- Add Problem Form -->
+    <form method="POST" action="{{ url_for('add_problem') }}">
+        <input type="text" name="title" placeholder="Problem Title" required>
+        <input type="text" name="topic" placeholder="Topic" required>
+        <select name="difficulty" required>
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+        </select>
+        <select name="status" required>
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Done">Done</option>
+        </select>
+        <input type="url" name="link" placeholder="Link (optional)">
+        <button type="submit">Add Problem</button>
+    </form>
+
+    <!-- Tracker Table -->
+    <table>
+        <tr>
+            <th>Title</th>
+            <th>Topic</th>
+            <th>Difficulty</th>
+            <th>Status</th>
+            <th>Link</th>
+            <th>Notes</th>
+        </tr>
+        {% for problem in problems %}
+        <tr>
+            <td>{{ problem.title }}</td>
+            <td>{{ problem.topic }}</td>
+            <td>{{ problem.difficulty }}</td>
+            <td>
+                <span class="status-badge
+                    {% if problem.status=='Not Started' %}status-notstarted{% endif %}
+                    {% if problem.status=='In Progress' %}status-inprogress{% endif %}
+                    {% if problem.status=='Done' %}status-done{% endif %}">
+                    {{ problem.status }}
+                </span>
+            </td>
+            <td>
+                {% if problem.link %}
+                <a href="{{ problem.link }}" target="_blank">Link</a>
+                {% else %}
+                -
+                {% endif %}
+            </td>
+            <td>
+                <a class="note-btn" href="{{ url_for('add_note', problem_id=problem.id) }}">Add/View Note</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</main>
+
+</body>
+</html>
+
+
+
+
+
